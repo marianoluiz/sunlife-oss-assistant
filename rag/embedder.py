@@ -16,7 +16,7 @@ DOCS_DIR = Path(__file__).parent / "documents"  # Source document directory
 CHROMA_DIR = Path(__file__).parent / "chroma_db"  # On-disk vector store directory
 HASH_FILE = CHROMA_DIR / "file_hashes.json"  # Stored hashes to detect doc changes
 COLLECTION_NAME = "docs"  # ChromaDB collection name
-EMBED_MODEL = "all-MiniLM-L6-v2"  # Sentence-transformers embedding model
+EMBED_MODEL = "sentence-transformers/all-MiniLM-L6-v2"  # Sentence-transformers embedding model
 
 
 def _hash_files() -> dict[str, str]:
@@ -88,8 +88,8 @@ class DocEmbedder:
         logger.info("Embedding %d chunks...", len(texts))
         embeddings = self.model.encode(texts, show_progress_bar=True).tolist()  # Convert text chunks to vectors
 
+        self.client.delete_collection(COLLECTION_NAME)  # Drop and recreate for clean re-index
         collection = self.client.get_or_create_collection(COLLECTION_NAME)
-        collection.delete()  # Clear old data before re-indexing
         collection.add(embeddings=embeddings, documents=texts, metadatas=metadatas, ids=ids)
 
         CHROMA_DIR.mkdir(parents=True, exist_ok=True)

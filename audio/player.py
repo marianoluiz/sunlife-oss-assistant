@@ -12,7 +12,7 @@ class TTSPlayer:
         logger.debug("TTS initialized (rate=%d)", rate)
 
     def speak(self, text: str) -> None:
-        logger.info("Speaking: %s", text[:120])
+        logger.info("Speaking: %s", text)
         self.engine.say(text)
         self.engine.runAndWait()
 

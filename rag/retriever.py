@@ -21,12 +21,13 @@ class Retriever:
             path=str(CHROMA_DIR),  # On-disk vector store directory
             settings=Settings(anonymized_telemetry=False),  # Disable ChromaDB telemetry
         )
-        self.collection = self.client.get_or_create_collection(COLLECTION_NAME)  # Get or init vector collection
 
         embedder = DocEmbedder()
         if embedder.needs_update():  # Re-embed if source documents changed since last run
             logger.info("Documents changed, re-indexing...")
             embedder.run()
+
+        self.collection = self.client.get_or_create_collection(COLLECTION_NAME)  # Get or init vector collection
 
     def query(self, text: str, k: int = TOP_K) -> str:
         query_emb = self.model.encode(text).tolist()  # Convert query text to embedding vector

@@ -64,7 +64,7 @@ class VoiceAssistant:
 
         logger.info("Thinking...")
         response = self.llm.generate(prompt, system=system)
-        logger.info("Response: %s", response[:120])
+        logger.info("Response: %s", response)
 
         self.tts.speak(response)
         self.detector.resume()
