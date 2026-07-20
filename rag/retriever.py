@@ -9,8 +9,8 @@ from rag.embedder import CHROMA_DIR, COLLECTION_NAME, EMBED_MODEL, DocEmbedder
 
 logger = logging.getLogger(__name__)
 
-TOP_K = 3  # Number of document chunks to retrieve per query
-MAX_CONTEXT_CHARS = 2500  # Max characters for assembled context to avoid LLM token limits
+TOP_K = 5  # Number of document chunks to retrieve per query
+MAX_CONTEXT_CHARS = 4000  # Max characters for assembled context to avoid LLM token limits
 
 
 class Retriever:

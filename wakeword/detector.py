@@ -54,7 +54,7 @@ class WakeWordDetector:
             # note: score is np.float32
             if score > self.threshold:
                 logger.info("Wake word detected! (score: %.3f)", score)
-
+                self.oww_model.reset()  # Clear internal state to prevent re-trigger
                 if self.callback:
                     self.callback()
 
