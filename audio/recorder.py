@@ -63,7 +63,8 @@ class AudioRecorder:
             # and not just negate the positive
             rms = np.sqrt(np.mean(audio_array.astype(np.float32) ** 2))
 
-            logger.debug(rms)
+            # threshold checker
+            # logger.debug(rms)
 
             if rms > silence_threshold:
                 silent_chunks = 0
