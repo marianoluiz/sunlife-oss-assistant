@@ -1,3 +1,8 @@
 numpy
 pyaudio
 openwakeword
+faster-whisper
+httpx
+chromadb
+sentence-transformers
+pyttsx3

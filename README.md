@@ -2,11 +2,18 @@ Virtual env
 - python -m venv .venv
 - source .venv/Scripts/activate
 
+Install pip-tools
+- pip install pip-tools
+
+Compile .in to .txt
+- pip-compile requirements.in
+
 # One-time download of all pre-trained models (or only select models)
 openwakeword.utils.download_models()
 
-python detect_from_microphone.py --model_path model/Hey_Pixie.onnx --inference_framework onnx
-python detect_from_microphone.py --model_path model/Hey_Pixie.tflite
+# test model script
+python detect_from_microphone.py --model_path wakeword/model/Hey_Pixie.onnx --inference_framework onnx
+python detect_from_microphone.py --model_path wakeword/model/Hey_Pixie.tflite
 
 
 # Planned structure
@@ -28,3 +35,6 @@ ai/
 └── requirements.txt
 
 
+# llm
+ollama pull llama3.2
+ollama run llama3.2

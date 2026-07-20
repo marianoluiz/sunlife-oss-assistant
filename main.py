@@ -1,15 +1,22 @@
+import logging
 
-from openwakeword.model import Model
-
-# custom packages
-from wakeword.detector import WakeWordDetector
+from assistant.voice_assistant import VoiceAssistant
 
 
-# Instantiate the model(s)
-model = Model(
-    wakeword_models=["wakeword/model/Hey_Pixie.onnx"],  # can also leave this argument empty to load all of the included pre-trained models
-    inference_framework='onnx'
-)
+def main():
 
-d = WakeWordDetector("model/Hey_Pixie.onnx")
-d.test()
+    # logging config
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(levelname)-7s %(name)s | %(message)s",
+    )
+
+    logging.getLogger("wakeword").setLevel(logging.DEBUG)
+    logging.getLogger("audio").setLevel(logging.DEBUG)
+
+    assistant = VoiceAssistant()
+    assistant.run()
+
+
+if __name__ == "__main__":
+    main()
