@@ -31,5 +31,4 @@ Full pipeline: wake word → record → transcribe → classify intent → (RAG 
 - `httpx`, `chromadb`, `sentence-transformers`, `pyttsx3`
 
 ### Pending
-- Detector looping (no cooldown after callback)
-- Recorder min_threshold tuning (ambient was 100-300, 2000 floor too high)
+- Recorder recording threshold tuning (It don't stop at silence most of the times)

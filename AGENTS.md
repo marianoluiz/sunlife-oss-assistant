@@ -33,6 +33,7 @@ rag/
 - Type hints on all function signatures and return types
 - Audio data is `numpy.ndarray` of `int16`, sample rate 16kHz mono
 - Use pathlib or `os.path` for paths, never hardcoded strings
+- Use brief single-line comments to explain non-obvious logic
 
 ## Dependencies
 

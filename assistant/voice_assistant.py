@@ -36,38 +36,41 @@ class VoiceAssistant:
     def _on_wake_word(self) -> None:
         self.detector.pause()
 
-        logger.info("Recording...")
-        audio, rate = self.recorder.record_until_silence()
+        try:
+            logger.info("Recording...")
+            audio, rate = self.recorder.record_until_silence()
 
-        logger.info("Transcribing...")
-        text = self.transcriber.transcribe(audio, rate)
-        logger.info("You said: %s", text)
+            logger.info("Transcribing...")
+            text = self.transcriber.transcribe(audio, rate)
+            logger.info("You said: %s", text)
 
-        if not text:
-            self.detector.resume()
-            return
+            if not text:
+                return
 
-        intent = self.intent_router.classify(text)
-        logger.info("Intent: %s", intent)
+            intent = self.intent_router.classify(text)
+            logger.info("Intent: %s", intent)
 
-        if intent == "rag":
-            context = self.retriever.query(text)
-            if context:
-                prompt = f"Context:\n{context}\n\nQuestion: {text}"
-                system = SYSTEM_RAG
+            if intent == "rag":
+                context = self.retriever.query(text)
+                if context:
+                    prompt = f"Context:\n{context}\n\nQuestion: {text}"
+                    system = SYSTEM_RAG
+                else:
+                    prompt = text
+                    system = SYSTEM_CHAT
             else:
                 prompt = text
                 system = SYSTEM_CHAT
-        else:
-            prompt = text
-            system = SYSTEM_CHAT
 
-        logger.info("Thinking...")
-        response = self.llm.generate(prompt, system=system)
-        logger.info("Response: %s", response)
+            logger.info("Thinking...")
+            response = self.llm.generate(prompt, system=system)
+            logger.info("Response: %s", response)
 
-        self.tts.speak(response)
-        self.detector.resume()
+            self.tts.speak(response)
+        except Exception:
+            logger.exception("Error during wake word handling")
+        finally:
+            self.detector.resume()
 
     def run(self) -> None:
         try:

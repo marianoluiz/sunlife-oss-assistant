@@ -16,7 +16,8 @@ DOCS_DIR = Path(__file__).parent / "documents"  # Source document directory
 CHROMA_DIR = Path(__file__).parent / "chroma_db"  # On-disk vector store directory
 HASH_FILE = CHROMA_DIR / "file_hashes.json"  # Stored hashes to detect doc changes
 COLLECTION_NAME = "docs"  # ChromaDB collection name
-EMBED_MODEL = "sentence-transformers/all-MiniLM-L6-v2"  # Sentence-transformers embedding model
+# Local model path — no HuggingFace download on startup
+EMBED_MODEL = str(Path(__file__).resolve().parent.parent / "models" / "all-MiniLM-L6-v2")
 
 
 def _hash_files() -> dict[str, str]:
