@@ -8,7 +8,5 @@ build/
 .vscode/
 .idea/
 .opencode/
-# keep model files tracked
-# *.onnx
-# *.tflite
+# model binaries are downloaded from HuggingFace, not tracked
 models/
