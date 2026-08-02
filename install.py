@@ -17,6 +17,13 @@ WIN_ONLY_PACKAGES = ("pywin32", "pypiwin32", "comtypes")
 
 DEFAULT_MODEL = "llama3.2"
 
+# Bundled model folders → HuggingFace repo, downloaded automatically when missing
+BUNDLED_MODELS = {
+    "models/faster-whisper-base": "Systran/faster-whisper-base",
+    "models/all-MiniLM-L6-v2": "sentence-transformers/all-MiniLM-L6-v2",
+}
+WAKE_WORD_FILE = ROOT / "wakeword" / "model" / "Hey_Pixie.onnx"
+
 logger = logging.getLogger(__name__)
 
 _SYSTEM_DEPS = {
@@ -142,15 +149,37 @@ def install_requirements(force: bool) -> None:
     )
 
 
-def verify_models() -> None:
-    expected = [
-        ROOT / "models" / "faster-whisper-base" / "model.bin",
-        ROOT / "models" / "all-MiniLM-L6-v2" / "model.safetensors",
-        ROOT / "wakeword" / "model" / "Hey_Pixie.onnx",
-    ]
-    missing = [p for p in expected if not p.exists()]
-    if missing:
-        logger.error("Missing bundled model files: %s", ", ".join(str(p) for p in missing))
+def verify_models() -> list[str]:
+    # Return the bundled model folders that are missing; the wake word model ships with the repo
+    if not WAKE_WORD_FILE.exists():
+        logger.error("Missing wake word model: %s", WAKE_WORD_FILE)
+    return [folder for folder in BUNDLED_MODELS if not (ROOT / folder).exists()]
+
+
+def download_models() -> None:
+    missing = verify_models()
+    if not missing:
+        logger.info("Bundled models verified")
+        return
+
+    logger.info("Downloading bundled models from HuggingFace (one-time, ~250 MB)...")
+    script = (
+        "import sys\n"
+        "from huggingface_hub import snapshot_download\n"
+        "models = %r\n"
+        "for folder, repo in models.items():\n"
+        "    print('  ' + folder + ' <- ' + repo)\n"
+        "    snapshot_download(repo_id=repo, local_dir=folder)\n"
+        % BUNDLED_MODELS
+    )
+    try:
+        run([str(venv_python()), "-c", script], cwd=str(ROOT))
+    except subprocess.CalledProcessError:
+        logger.error("Model download failed — check your internet connection and rerun install.py")
+        sys.exit(1)
+
+    if verify_models():
+        logger.error("Model download incomplete — rerun install.py")
         sys.exit(1)
     logger.info("Bundled models verified")
 
@@ -213,7 +242,7 @@ def main() -> None:
     create_venv()
     ensure_linux_system_deps()
     install_requirements(force=args.force)
-    verify_models()
+    download_models()
     check_ollama()
     print_done()
 

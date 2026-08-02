@@ -76,6 +76,22 @@ EMBED_MODEL = "sentence-transformers/all-MiniLM-L6-v2"  # downloads from Hugging
 
 The `Retriever` imports `EMBED_MODEL` from `embedder.py`, so changing it there covers both. After switching, delete `rag/chroma_db/` so the index rebuilds with the new model.
 
+### Re-download a bundled model (or grab a bigger one)
+
+`install.py` downloads the two bundled models automatically during setup. Deleted a folder or want a different size? Download it manually:
+
+```powershell
+.venv\Scripts\python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='<REPO>', local_dir='<FOLDER>')"
+```
+
+Example — a larger Whisper model:
+
+```powershell
+.venv\Scripts\python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='Systran/faster-whisper-small', local_dir='models/faster-whisper-small')"
+```
+
+The folder must match where the code loads from (see the Whisper / Embedding sections above), then update the path in code if you used a new folder. Re-running a download is safe. No command line? Open the model page on HuggingFace and save its files into the matching folder.
+
 ## Wake word
 
 - **Model path** — `assistant/voice_assistant.py:30`. Swap in a different `Hey_Pixie*.onnx` (or your own wake word model).
