@@ -1,4 +1,4 @@
-# Bimo AI
+# Pixie AI
 
 ## Project structure
 

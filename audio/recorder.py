@@ -41,7 +41,7 @@ class AudioRecorder:
             rms = np.sqrt(np.mean(audio_array.astype(np.float32) ** 2))
             ambient_rms_values.append(rms)
 
-        ambient_rms = min(ambient_rms_values)  # pick quietest chunk = true noise floor
+        ambient_rms = float(np.median(ambient_rms_values))  # median = robust to outlier-quiet/loud chunks
         silence_threshold = max(min_threshold, ambient_rms * silence_multiplier)
         logger.debug("Ambient RMS=%.1f, silence_threshold=%.1f", ambient_rms, silence_threshold)
 

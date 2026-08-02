@@ -1,4 +1,4 @@
-# Bimo AI — Session Notes (2026-07-08)
+# Pixie AI — Session Notes (2026-07-08)
 
 ## Changes made
 

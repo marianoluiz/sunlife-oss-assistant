@@ -1,40 +1,63 @@
-Virtual env
-- python -m venv .venv
-- source .venv/Scripts/activate
+# Pixie AI
 
-Install pip-tools
-- pip install pip-tools
+Voice assistant: "Hey Pixie" wake word → Whisper transcription → Ollama LLM (+ optional RAG) → TTS reply.
 
-Compile .in to .txt
-- pip-compile requirements.in
+## Requirements
 
-# One-time download of all pre-trained models (or only select models)
-openwakeword.utils.download_models()
+- **Python 3.12** (developed on 3.12.7)
+- **Ollama** installed and running with a model pulled:
+  ```bash
+  ollama pull llama3.2
+  ```
 
-# test model script
+## Install (one-time)
+
+```bash
+python install.py
+```
+
+This creates `.venv/`, installs dependencies, verifies bundled models, and checks that Ollama is reachable.
+
+Re-running after a `git pull` is cheap — already-done steps are skipped. Use `python install.py --force` to reinstall dependencies.
+
+## Run
+
+**Windows** (Command Prompt / PowerShell):
+
+```bat
+.venv\Scripts\python main.py
+```
+
+**Windows** (Git Bash / other Unix shells — forward slashes):
+
+```bash
+.venv/Scripts/python main.py
+```
+
+**Linux / macOS** (terminal):
+
+```bash
+.venv/bin/python main.py
+```
+
+Say **"Hey Pixie"** to wake the assistant. On Linux, `install.py` will prompt for any missing system packages automatically.
+
+## RAG documents
+
+Put text/markdown files in `rag/documents/`. The index rebuilds automatically on startup when files change.
+
+## Development
+
+Edit `requirements.in`, then recompile:
+
+```bash
+pip install pip-tools
+pip-compile requirements.in
+```
+
+Wake word test script:
+
+```bash
 python detect_from_microphone.py --model_path wakeword/model/Hey_Pixie.onnx --inference_framework onnx
 python detect_from_microphone.py --model_path wakeword/model/Hey_Pixie.tflite
-
-
-# Planned structure
-
-ai/
-├── main.py                  # Entry point — orchestrates everything
-├── wakeword/
-│   ├── __init__.py
-│   ├── detector.py          # Mic capture + wake word detection loop
-│   └── model/
-│       └── Hey_Pixie.onnx   # Your model
-├── llm/
-│   ├── __init__.py
-│   └── client.py            # Ollama API wrapper (send message, get response)
-├── audio/
-│   ├── __init__.py
-│   ├── recorder.py          # Record audio after wake word detected
-│   └── player.py            # Play TTS response
-└── requirements.txt
-
-
-# llm
-ollama pull llama3.2
-ollama run llama3.2
+```
