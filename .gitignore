@@ -11,6 +11,4 @@ build/
 # keep model files tracked
 # *.onnx
 # *.tflite
-
-# local ML models (~800MB+), not tracked in git
 models/

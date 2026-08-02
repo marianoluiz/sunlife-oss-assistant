@@ -247,6 +247,7 @@ requests-oauthlib==2.0.0
     # via kubernetes
 rich==15.0.0
     # via
+    #   -r requirements.in
     #   chromadb
     #   typer
 rpds-py==2026.6.3

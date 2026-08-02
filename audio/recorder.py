@@ -83,4 +83,10 @@ class AudioRecorder:
         return audio_bytes, self.RATE                                     # (raw PCM, sample rate)
 
     def close(self):
-        self.audio.terminate()
+        # Idempotent so a stop() from another thread + run()'s finally can both call it
+        if self.audio:
+            try:
+                self.audio.terminate()
+            except Exception:
+                pass
+            self.audio = None

@@ -20,6 +20,7 @@ class WakeWordDetector:
         self.callback = callback
 
         self.audio = pyaudio.PyAudio()
+        self._running = True
         self.mic_stream = self.audio.open(
             rate=self.RATE, channels=self.CHANNELS,
             format=self.FORMAT, frames_per_buffer=self.CHUNK, input=True,
@@ -43,9 +44,14 @@ class WakeWordDetector:
     def detect(self):
         logger.info("Listening for '%s' (threshold=%.2f)", self.model_name, self.threshold)
 
-        while True:
+        while self._running:
             # Get audio
-            audio = np.frombuffer(self.mic_stream.read(self.CHUNK), dtype=np.int16)     # raw bytes to array
+            try:
+                audio = np.frombuffer(self.mic_stream.read(self.CHUNK), dtype=np.int16)     # raw bytes to array
+            except (OSError, IOError):
+                if not self._running:
+                    break  # stream closed by stop() — clean exit
+                raise
 
             # Feed to openWakeWord model
             prediction = self.oww_model.predict(audio)
@@ -59,8 +65,18 @@ class WakeWordDetector:
                     self.callback()
 
     def close(self) -> None:
+        # Idempotent so a stop() from another thread + run()'s finally can both call it
+        self._running = False
         if self.mic_stream:
-            self.mic_stream.stop_stream()
-            self.mic_stream.close()
+            try:
+                self.mic_stream.stop_stream()
+                self.mic_stream.close()
+            except Exception:
+                pass
+            self.mic_stream = None
         if self.audio:
-            self.audio.terminate()
+            try:
+                self.audio.terminate()
+            except Exception:
+                pass
+            self.audio = None

@@ -6,3 +6,4 @@ httpx
 chromadb
 sentence-transformers
 pyttsx3
+rich

@@ -42,9 +42,38 @@ Re-running after a `git pull` is cheap — already-done steps are skipped. Use `
 
 Say **"Hey Pixie"** to wake the assistant. On Linux, `install.py` will prompt for any missing system packages automatically.
 
+Use `--debug` for verbose logging, `--headless` to run without the terminal UI. See **[GUIDE.md](GUIDE.md)** for the full user guide (UI, logging, troubleshooting).
+
 ## RAG documents
 
 Put text/markdown files in `rag/documents/`. The index rebuilds automatically on startup when files change.
+
+## Models
+
+The assistant bundles the models below (they must be present for the app to start — `install.py` verifies them):
+
+| Location | HuggingFace repo | Used by |
+| --- | --- | --- |
+| `models/faster-whisper-base/` | `Systran/faster-whisper-base` | Speech transcription — `audio/transcriber.py:9` |
+| `models/all-MiniLM-L6-v2/` | `sentence-transformers/all-MiniLM-L6-v2` | RAG embeddings — `rag/embedder.py:20` |
+| `wakeword/model/Hey_Pixie.onnx` | bundled (openWakeWord) | Wake word detection |
+
+### Download from HuggingFace
+
+```powershell
+.venv\Scripts\python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='<REPO>', local_dir='<FOLDER>')"
+```
+
+Used for the two bundled models: `Systran/faster-whisper-base` → `models/faster-whisper-base` and `sentence-transformers/all-MiniLM-L6-v2` → `models/all-MiniLM-L6-v2`. `local_dir` must match the path the code loads (`transcriber.py:9` / `embedder.py:20`); re-running is safe.
+
+Different model? Change `<REPO>` (e.g. `Systran/faster-whisper-small`) and keep `<FOLDER>` matching — or download to a new folder and update the path in code.
+
+### Manual download (no commands)
+
+No command line? Download from the model page and paste its files into the matching folder:
+
+- [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) → `models/all-MiniLM-L6-v2/`
+- [faster-whisper-base](https://huggingface.co/Systran/faster-whisper-base) → `models/faster-whisper-base/`
 
 ## Development
 
