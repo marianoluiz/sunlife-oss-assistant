@@ -30,7 +30,7 @@ Voice assistant: **"Hey Pixie"** wake word → Whisper transcription → Ollama 
    .venv/bin/python main.py
    ```
 
-Say **"Hey Pixie"** to wake the assistant, **Ctrl+C** to quit. On Linux, `install.py` prompts for any missing system packages.
+Say **"Hey Pixie"** to wake the assistant, **Ctrl+C** to quit. On Linux, `install.py` prompts for any missing system packages. The run commands above use Windows paths — see [Linux / other OS](#linux--other-os).
 
 ### Options
 
@@ -53,6 +53,16 @@ The assistant's system prompts live at the top of `assistant/voice_assistant.py`
 - `SYSTEM_RAG` — used when answering from your documents
 
 Edit either and re-run `main.py` — no rebuild needed.
+
+## Linux / other OS
+
+Models and config are cross-platform, but the rest is mostly untested on Linux — expect rough edges:
+
+- **Run**: use `.venv/bin/python main.py` (`Scripts\` is Windows-only). `install.py` shows the right command at the end.
+- **System packages**: Linux needs portaudio and espeak-ng dev packages; `install.py` tries to auto-detect and install them.
+- **Windows-only deps**: `pywin32` / `pypiwin32` / `comtypes` are skipped automatically.
+- **TTS**: falls back to the espeak voice — the Windows Zira voice (`audio/player.py:9`) is ignored.
+- **Microphone**: uses the default input device; you may need to set `input_device_index` in `wakeword/detector.py` and `audio/recorder.py` if the wrong mic is picked.
 
 ## Development
 

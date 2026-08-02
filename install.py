@@ -24,6 +24,10 @@ BUNDLED_MODELS = {
 }
 WAKE_WORD_FILE = ROOT / "wakeword" / "model" / "Hey_Pixie.onnx"
 
+# openwakeword ships no models — the melspectrogram/embedding feature models must be
+# downloaded into the package dir inside the venv before any wake word model can load.
+OPENWAKEWORD_MODELS_DIR = Path("resources") / "models"  # relative to the openwakeword package
+
 logger = logging.getLogger(__name__)
 
 _SYSTEM_DEPS = {
@@ -184,6 +188,58 @@ def download_models() -> None:
     logger.info("Bundled models verified")
 
 
+def download_openwakeword_feature_models() -> None:
+    # Locate the openwakeword package dir inside the venv
+    script = (
+        "import openwakeword, pathlib, sys\n"
+        "pkg_dir = pathlib.Path(openwakeword.__file__).resolve().parent\n"
+        "print(pkg_dir / %r)\n" % str(OPENWAKEWORD_MODELS_DIR)
+    )
+    try:
+        result = subprocess.run(
+            [str(venv_python()), "-c", script], capture_output=True, text=True, check=True
+        )
+    except subprocess.CalledProcessError:
+        logger.error("Could not locate the openwakeword package — is it installed? Rerun install.py.")
+        sys.exit(1)
+
+    target_dir = Path(result.stdout.strip().splitlines()[-1])
+    target_dir.mkdir(parents=True, exist_ok=True)
+
+    # openwakeword.utils.download_models() would also pull every pretrained wake word
+    # model + VAD. We only need the two feature models (onnx + tflite variants).
+    script = (
+        "import os\n"
+        "import openwakeword\n"
+        "from openwakeword.utils import download_file\n"
+        "target = %r\n"
+        "for model in openwakeword.FEATURE_MODELS.values():\n"
+        "    for url in (model['download_url'], model['download_url'].replace('.tflite', '.onnx')):\n"
+        "        dest = target + '/' + url.split('/')[-1]\n"
+        "        if os.path.exists(dest):\n"
+        "            print('SKIP ' + dest)\n"
+        "        else:\n"
+        "            print('GET  ' + url)\n"
+        "            download_file(url, target)\n"
+        % str(target_dir)
+    )
+    try:
+        run([str(venv_python()), "-c", script], cwd=str(ROOT))
+    except subprocess.CalledProcessError:
+        logger.error("openwakeword model download failed — check your internet connection and rerun install.py")
+        sys.exit(1)
+
+    expected = []
+    for model in ("melspectrogram", "embedding_model"):
+        for ext in (".tflite", ".onnx"):
+            expected.append(target_dir / f"{model}{ext}")
+    missing = [str(p) for p in expected if not p.exists()]
+    if missing:
+        logger.error("openwakeword model download incomplete: missing %s — rerun install.py", ", ".join(missing))
+        sys.exit(1)
+    logger.info("openwakeword feature models verified")
+
+
 def check_ollama() -> None:
     # Run the check from inside the venv so httpx is guaranteed available
     script = (
@@ -243,6 +299,7 @@ def main() -> None:
     ensure_linux_system_deps()
     install_requirements(force=args.force)
     download_models()
+    download_openwakeword_feature_models()
     check_ollama()
     print_done()
 
