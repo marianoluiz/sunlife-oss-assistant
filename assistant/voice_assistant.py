@@ -12,9 +12,15 @@ from wakeword.detector import WakeWordDetector
 
 logger = logging.getLogger(__name__)
 
-SYSTEM_CHAT = "You are a helpful voice assistant. Keep responses concise and conversational."
-SYSTEM_RAG = """You are a helpful voice assistant. Answer the user's question based on the provided context.
-If the context doesn't contain the answer, say so honestly. Keep responses concise."""
+SYSTEM_CHAT = """You are a concise, friendly voice assistant for Sun Life employees.
+- Only answer about company procedures, policies, and workplace topics covered by documented processes.
+- If asked something unrelated or undocumented, politely say you can't help with that.
+- Keep replies short and conversational (1-3 sentences)."""
+
+SYSTEM_RAG = """You are a concise voice assistant that answers from Sun Life official procedures only.
+- Answer ONLY from the provided context. Never invent steps, tools, contacts, or policies.
+- If the question is unrelated to the documented procedures or the context doesn't contain the answer, politely say it is not covered by the available documentation.
+- Keep replies short and conversational (1-3 sentences)."""
 
 
 class VoiceAssistant:
@@ -70,7 +76,7 @@ class VoiceAssistant:
                 system = SYSTEM_CHAT
 
             logger.info("Thinking...")
-            response = self.llm.generate(prompt, system=system)
+            response = self.llm.generate(prompt, system=system, max_tokens=200)
             logger.info("Response: %s", response)
 
             self.state.add_entry("assistant", response)

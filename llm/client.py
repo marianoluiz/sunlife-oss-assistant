@@ -13,7 +13,7 @@ class OllamaClient:
         self.base_url = base_url.rstrip("/")  # Remove trailing slash for safe URL joining
         self.model = model
 
-    def generate(self, prompt: str, system: str | None = None) -> str:
+    def generate(self, prompt: str, system: str | None = None, max_tokens: int | None = None) -> str:
         payload = {
             "model": self.model,
             "prompt": prompt,
@@ -21,6 +21,8 @@ class OllamaClient:
         }
         if system:
             payload["system"] = system  # Optional system prompt for context/instructions
+        if max_tokens is not None:
+            payload["num_predict"] = max_tokens  # Cap reply length in tokens
 
         logger.debug("Ollama generate (%s): %s", self.model, prompt[:80])
         resp = httpx.post(f"{self.base_url}/api/generate", json=payload, timeout=TIMEOUT)  # POST to Ollama API

@@ -1,4 +1,5 @@
 import logging
+import re
 
 from llm.client import OllamaClient
 
@@ -21,10 +22,11 @@ class IntentRouter:
 
     def classify(self, text: str) -> str:
         prompt = SYSTEM_PROMPT.format(text=text)  # Inject user text into classification prompt
-        reply = self.client.generate(prompt)  # Query LLM for intent label
-        reply = reply.strip().lower().strip('"').strip("'")  # Normalize: lowercase, remove quotes
+        reply = self.client.generate(prompt, max_tokens=16).strip().lower()
+        # Pull the intent keyword out even if the LLM wraps it in quotes or parens
+        match = re.search(r"\b(rag|chat|command)\b", reply)
+        if match:
+            return match.group(1)
 
-        if reply not in ("rag", "chat", "command"):  # Fallback for unexpected LLM outputs
-            logger.warning("Unexpected intent '%s', defaulting to chat", reply)
-            return "chat"
-        return reply  # One of: "rag", "chat", "command"
+        logger.warning("Unexpected intent '%s', defaulting to chat", reply)
+        return "chat"
